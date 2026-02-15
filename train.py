@@ -21,7 +21,8 @@ def get_dirs(
     workspace: str, 
     filename: str, 
     config_yaml: str, 
-    devices_num: int
+    devices_num: int,
+    args: argparse.Namespace
 ) -> List[str]:
     r"""Get directories and paths.
 
@@ -30,6 +31,7 @@ def get_dirs(
         filename (str): filename of current .py file.
         config_yaml (str): config yaml path
         devices_num (int): 0 for cpu and 8 for training with 8 GPUs
+        args (argparse.Namespace): arguments
 
     Returns:
         checkpoints_dir (str): directory to save checkpoints
@@ -188,7 +190,7 @@ def train(args) -> NoReturn:
 
     # Get directories and paths
     checkpoints_dir, logs_dir, tf_logs_dir, statistics_path = get_dirs(
-        workspace, filename, config_yaml, devices_num,
+        workspace, filename, config_yaml, devices_num, args
     )
 
     logging.info(configs)
@@ -296,7 +298,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--resume_checkpoint_path",
         type=str,
-        required=True,
+        required=False,
         default='',
         help="Path of pretrained checkpoint for finetuning.",
     )

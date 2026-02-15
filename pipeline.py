@@ -7,7 +7,18 @@ from scipy.io.wavfile import write
 from utils import ignore_warnings, parse_yaml, load_ss_model
 from models.clap_encoder import CLAP_Encoder
 
-def build_audiosep(config_yaml, checkpoint_path, device):
+def build_audiosep(config_yaml: str, checkpoint_path: str, device: str) -> torch.nn.Module:
+    """
+    Builds and loads the AudioSep model.
+
+    Args:
+        config_yaml (str): Path to the configuration YAML file.
+        checkpoint_path (str): Path to the model checkpoint.
+        device (str): Device to load the model on (e.g., 'cuda' or 'cpu').
+
+    Returns:
+        torch.nn.Module: The loaded AudioSep model.
+    """
     ignore_warnings()
     configs = parse_yaml(config_yaml)
     
@@ -17,7 +28,25 @@ def build_audiosep(config_yaml, checkpoint_path, device):
     print(f'Loaded AudioSep model from [{checkpoint_path}]')
     return model
 
-def separate_audio(model, audio_file, text, output_file, device='cuda', use_chunk=False):
+def separate_audio(
+    model: torch.nn.Module,
+    audio_file: str,
+    text: str,
+    output_file: str,
+    device: str = 'cuda',
+    use_chunk: bool = False
+) -> None:
+    """
+    Separates audio based on a textual query.
+
+    Args:
+        model (torch.nn.Module): The loaded AudioSep model.
+        audio_file (str): Path to the input audio file.
+        text (str): Textual description for separation.
+        output_file (str): Path to save the separated audio.
+        device (str, optional): Device to run inference on. Defaults to 'cuda'.
+        use_chunk (bool, optional): Whether to use chunk-based inference. Defaults to False.
+    """
     print(f'Separating audio from [{audio_file}] with textual query: [{text}]')
     mixture, fs = librosa.load(audio_file, sr=32000, mono=True)
     with torch.no_grad():
@@ -43,6 +72,11 @@ def separate_audio(model, audio_file, text, output_file, device='cuda', use_chun
 
         write(output_file, 32000, np.round(sep_segment * 32767).astype(np.int16))
         print(f'Separated audio written to [{output_file}]')
+
+
+# Alias for backward compatibility and to match README/predict.py
+inference = separate_audio
+
 
 if __name__ == '__main__':
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
