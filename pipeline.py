@@ -34,7 +34,8 @@ def separate_audio(
     text: str,
     output_file: str,
     device: str = 'cuda',
-    use_chunk: bool = False
+    use_chunk: bool = False,
+    chunk_config: dict = None
 ) -> None:
     """
     Separates audio based on a textual query.
@@ -46,6 +47,8 @@ def separate_audio(
         output_file (str): Path to save the separated audio.
         device (str, optional): Device to run inference on. Defaults to 'cuda'.
         use_chunk (bool, optional): Whether to use chunk-based inference. Defaults to False.
+        chunk_config (dict, optional): Configuration for chunk-based inference.
+                                     Defaults to None (uses model defaults: NL=1.0, NC=3.0, NR=1.0, RATE=32000).
     """
     print(f'Separating audio from [{audio_file}] with textual query: [{text}]')
     mixture, fs = librosa.load(audio_file, sr=32000, mono=True)
@@ -64,7 +67,7 @@ def separate_audio(
         } 
 
         if use_chunk:
-            sep_segment = model.ss_model.chunk_inference(input_dict)
+            sep_segment = model.ss_model.chunk_inference(input_dict, chunk_config)
             sep_segment = np.squeeze(sep_segment)
         else:
             sep_segment = model.ss_model(input_dict)["waveform"]

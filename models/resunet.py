@@ -653,13 +653,14 @@ class ResUNet30(nn.Module):
         return output_dict
 
     @torch.no_grad()
-    def chunk_inference(self, input_dict):
-        chunk_config = {
-                    'NL': 1.0,
-                    'NC': 3.0,
-                    'NR': 1.0,
-                    'RATE': 32000
-                }
+    def chunk_inference(self, input_dict, chunk_config=None):
+        if chunk_config is None:
+            chunk_config = {
+                        'NL': 1.0,
+                        'NC': 3.0,
+                        'NR': 1.0,
+                        'RATE': 32000
+                    }
 
         mixtures = input_dict['mixture']
         conditions = input_dict['condition']
